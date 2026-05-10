@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The Last Archivist — An interactive branching narrative with multiple endings." />
+  <title>The Last Archivist — Interactive Story</title>
+
+  <!--
+    Fonts
+    ─────
+    Playfair Display  → headings / title
+    Lora              → body / story text
+    Cormorant Garamond → UI labels / captions
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- ─── Atmospheric Background ──────────────────────────── -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-grain"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-glow bg-glow--1"></div>
+    <div class="bg-glow bg-glow--2"></div>
+    <div id="dustParticles" class="dust-particles"></div>
+  </div>
+
+  <!-- ─── App Shell ───────────────────────────────────────── -->
+  <div class="app-container" id="app">
+
+    <!-- Header -->
+    <header class="app-header" aria-label="Story title">
+      <div class="header-deco" aria-hidden="true">
+        <span class="header-rule"></span>
+        <span class="header-ornament">❧</span>
+        <span class="header-rule"></span>
+      </div>
+
+      <h1 class="app-title">The Last Archivist</h1>
+      <p class="app-subtitle">An Interactive Tale of Shadows &amp; Secrets</p>
+
+      <div class="header-deco" aria-hidden="true">
+        <span class="header-rule"></span>
+        <span class="header-ornament">❧</span>
+        <span class="header-rule"></span>
+      </div>
+    </header>
+
+    <!-- ── Story Card ──────────────────────────────────────── -->
+    <main
+      class="story-card"
+      id="storyCard"
+      tabindex="-1"
+      role="main"
+      aria-label="Story content"
+    >
+
+      <!-- Progress -->
+      <div
+        class="progress-section"
+        id="progressBar"
+        role="progressbar"
+        aria-label="Story progress"
+        aria-valuenow="0"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span class="progress-chapter" id="progressChapter">Prologue</span>
+          <span class="progress-pct"     id="progressPct">0% explored</span>
+        </div>
+      </div>
+
+      <!-- Scene label -->
+      <div class="scene-label" id="sceneLabel" aria-label="Current scene">
+        <span class="scene-icon"  id="sceneIcon"    aria-hidden="true">🕯️</span>
+        <span class="scene-title" id="sceneTitleEl">Awakening</span>
+      </div>
+
+      <!-- Story text — click / tap to skip typewriter -->
+      <section
+        class="story-text-area"
+        id="storyTextArea"
+        aria-live="polite"
+        aria-atomic="false"
+        tabindex="0"
+        role="region"
+        title="Click to skip text animation"
+        aria-label="Story text — click to skip animation"
+      >
+        <div class="story-text" id="storyText"></div>
+        <span class="tw-cursor" id="twCursor" aria-hidden="true">|</span>
+      </section>
+
+      <!-- Choices -->
+      <section
+        class="choices-area"
+        id="choicesArea"
+        aria-label="Available choices"
+      >
+        <!-- injected by UIRenderer.renderChoices() -->
+      </section>
+
+      <!-- Ending screen (hidden until an ending is reached) -->
+      <section
+        class="ending-screen"
+        id="endingScreen"
+        aria-live="polite"
+        aria-label="Story ending"
+        hidden
+      >
+        <div class="ending-badge"    id="endingBadge"    aria-hidden="true"></div>
+        <div class="ending-label"    id="endingLabel"></div>
+        <h2  class="ending-title"    id="endingTitle"></h2>
+        <p   class="ending-subtitle" id="endingSubtitle"></p>
+        <div class="path-summary"    id="pathSummary" aria-label="Your journey"></div>
+      </section>
+
+      <!-- Footer controls -->
+      <footer class="controls" role="navigation" aria-label="Story controls">
+
+        <button
+          class="btn-ctrl btn-restart"
+          id="restartBtn"
+          title="Restart Story (R)"
+          aria-label="Restart the story from the beginning"
+        >
+          <span aria-hidden="true">↺</span>
+          <span>Restart</span>
+        </button>
+
+        <div class="node-counter" aria-live="polite" aria-label="Choices made">
+          <span id="choicesMadeEl">0</span>
+          <span class="counter-label"> choices made</span>
+        </div>
+
+        <button
+          class="btn-ctrl btn-theme"
+          id="themeBtn"
+          title="Toggle theme (T)"
+          aria-label="Toggle dark / light mode"
+        >
+          <span class="theme-icon" id="themeIcon"   aria-hidden="true">☾</span>
+          <span                    id="themeLabelEl">Dark Mode</span>
+        </button>
+
+      </footer>
+    </main><!-- /.story-card -->
+
+    <!-- Keyboard hint (fades in then out on first load) -->
+    <div class="keyboard-hint" id="keyboardHint" aria-hidden="true">
+      <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> choose &nbsp;·&nbsp;
+      <kbd>Space</kbd> skip text &nbsp;·&nbsp;
+      <kbd>R</kbd> restart &nbsp;·&nbsp;
+      <kbd>T</kbd> theme
+    </div>
+
+  </div><!-- /.app-container -->
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <!-- Scene-transition overlay -->
+  <div class="transition-overlay" id="transitionOverlay" aria-hidden="true"></div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       Scripts — order matters: data → modules → engine → app
+       ═══════════════════════════════════════════════════════ -->
+
+  <!-- Story content -->
+  <script src="js/data/story.js"></script>
+
+  <!-- Core modules -->
+  <script src="js/modules/StateManager.js"></script>
+  <script src="js/modules/TypewriterModule.js"></script>
+  <script src="js/modules/ProgressTracker.js"></script>
+  <script src="js/modules/ThemeController.js"></script>
+  <script src="js/modules/ParticlesModule.js"></script>
+  <script src="js/modules/UIRenderer.js"></script>
+  <script src="js/modules/StoryEngine.js"></script>
+  <script src="js/modules/KeyboardNav.js"></script>
+
+  <!-- Entry point -->
+  <script src="app.js"></script>
+
+</body>
+</html>
